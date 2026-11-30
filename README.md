@@ -2,7 +2,7 @@
 
 ![Version](https://img.shields.io/badge/version-2.4.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Sites](https://img.shields.io/badge/sites-586-blueviolet)
+![Sites](https://img.shields.io/badge/sites-587-blueviolet)
 ![Categories](https://img.shields.io/badge/categories-30-orange)
 ![Status](https://img.shields.io/badge/status-active-success)
 ![GitHub Pages](https://img.shields.io/badge/hosted-GitHub%20Pages-222?logo=github&logoColor=white)
@@ -17,7 +17,7 @@
   <sub><em>If CoolSites helps you find something useful, a coffee helps me keep the directory curated and current.</em></sub>
 </p>
 
-> A curated directory of 586 free tools, open source projects, and hidden gems across 30 categories, built for sysadmins, devs, creators, homelabbers, and the endlessly curious.
+> A curated directory of 587 free tools, open source projects, and hidden gems across 30 categories, built for sysadmins, devs, creators, homelabbers, and the endlessly curious.
 
 **[Browse the directory](https://sysadmindoc.github.io/CoolSites/)**
 
@@ -27,7 +27,7 @@ backend and no tracking of any kind.
 
 ## Features
 
-- **586 curated sites** across 30 categories, every entry hand-picked and described
+- **587 curated sites** across 30 categories, every entry hand-picked and described
 - **A browse workspace.** Bookmarks stay in the fixed rail beside the category and metadata filters, leaving the rest of the screen for search and results.
 - **Focused collections.** Pick a starting point in the rail, scan every member, then move to another collection without leaving the page.
 - **Search that narrows.** Every word you type has to match. Names tolerate typos, longer fields need a real match, and hits are highlighted.
@@ -629,4 +629,4 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-**[Browse the full directory](https://sysadmindoc.github.io/CoolSites/)** with all 586 sites.
+**[Browse the full directory](https://sysadmindoc.github.io/CoolSites/)** with all 587 sites.

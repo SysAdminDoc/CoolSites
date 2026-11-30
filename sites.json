@@ -10664,5 +10664,21 @@
     "lastReviewedAt": "2026-08-16",
     "linkStatus": "ok",
     "lastCheckedAt": "2026-09-05"
+  },
+  {
+    "name": "Play Color by Number",
+    "url": "https://playcolorbynumber.com",
+    "description": "100% client-side dual-engine (Pixel + Smooth shared-arc SVG) color-by-number studio with 66 curated palettes, an OKLab photo-to-color-by-number converter, and printable PDF worksheets. Free, ad-free, no sign-up, and zero file uploads.",
+    "category": "Creative",
+    "openSource": false,
+    "requiresAuth": false,
+    "updatedAt": "2026-11-30",
+    "tags": [
+      "coloring",
+      "svg",
+      "pixel-art",
+      "printable",
+      "offline"
+    ]
   }
 ]
