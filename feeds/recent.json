@@ -6,6 +6,26 @@
   "description": "Recently added and updated CoolSites directory entries.",
   "items": [
     {
+      "id": "https://devolutions.net/unigetui/",
+      "url": "https://devolutions.net/unigetui/",
+      "title": "UniGetUI",
+      "summary": "One window for your package managers on Windows, macOS and Linux. Installs and updates from WinGet, Scoop, Chocolatey, Snap and more. Formerly WingetUI.",
+      "date_modified": "2026-12-07T00:00:00Z",
+      "tags": [
+        "Desktop Software",
+        "package-manager",
+        "gui",
+        "windows",
+        "management",
+        "wingetui",
+        "winget",
+        "scoop",
+        "chocolatey"
+      ],
+      "_coolsites_category": "Desktop Software",
+      "_coolsites_slug": "unigetui"
+    },
+    {
       "id": "https://addy.io",
       "url": "https://addy.io",
       "title": "addy.io",
@@ -762,21 +782,6 @@
       ],
       "_coolsites_category": "CLI Tools",
       "_coolsites_slug": "tldr-pages"
-    },
-    {
-      "id": "https://github.com/TriliumNext/Trilium",
-      "url": "https://github.com/TriliumNext/Trilium",
-      "title": "Trilium Notes",
-      "summary": "Hierarchical note-taking app with powerful scripting. Relation maps, book notes, task management. Self-hostable.",
-      "date_modified": "2026-08-25T00:00:00Z",
-      "tags": [
-        "Productivity",
-        "notes",
-        "hierarchical",
-        "scripting"
-      ],
-      "_coolsites_category": "Productivity",
-      "_coolsites_slug": "trilium-notes"
     }
   ]
 }

@@ -1044,22 +1044,6 @@
     "lastCheckedAt": "2026-09-05"
   },
   {
-    "name": "WingetUI",
-    "url": "https://www.marticliment.com/wingetui/",
-    "description": "GUI for Windows package managers (winget, Scoop, Chocolatey). Install, update, and manage all your software from one interface.",
-    "category": "Desktop Software",
-    "openSource": true,
-    "requiresAuth": false,
-    "updatedAt": "2026-06-25",
-    "tags": [
-      "package-manager",
-      "windows",
-      "gui"
-    ],
-    "linkStatus": "ok",
-    "lastCheckedAt": "2026-09-05"
-  },
-  {
     "name": "EarTrumpet",
     "url": "https://eartrumpet.app",
     "description": "Per-app volume control for Windows. The volume mixer Microsoft should have built. Lives in your system tray.",
@@ -9776,20 +9760,28 @@
   },
   {
     "name": "UniGetUI",
-    "url": "https://www.marticliment.com/unigetui/",
-    "description": "Beautiful GUI for Windows package managers. Manage winget, Scoop, Chocolatey, pip, and npm packages from one interface.",
+    "url": "https://devolutions.net/unigetui/",
+    "description": "One window for your package managers on Windows, macOS and Linux. Installs and updates from WinGet, Scoop, Chocolatey, Snap and more. Formerly WingetUI.",
     "category": "Desktop Software",
     "openSource": true,
     "requiresAuth": false,
-    "updatedAt": "2026-06-25",
+    "updatedAt": "2026-12-07",
     "tags": [
       "package-manager",
       "gui",
       "windows",
       "management"
     ],
+    "repository": "https://github.com/Devolutions/UniGetUI",
+    "keywords": [
+      "wingetui",
+      "winget",
+      "scoop",
+      "chocolatey"
+    ],
+    "lastReviewedAt": "2026-12-07",
     "linkStatus": "ok",
-    "lastCheckedAt": "2026-09-05"
+    "lastCheckedAt": "2026-12-07"
   },
   {
     "name": "StartAllBack",

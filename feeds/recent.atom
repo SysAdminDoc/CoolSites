@@ -4,8 +4,16 @@
   <id>https://sysadmindoc.github.io/CoolSites/feeds/recent.atom</id>
   <link href="https://sysadmindoc.github.io/CoolSites/" rel="alternate"/>
   <link href="https://sysadmindoc.github.io/CoolSites/feeds/recent.atom" rel="self"/>
-  <updated>2026-09-05T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <generator version="2.4.0">CoolSites</generator>
+  <entry>
+    <title>UniGetUI</title>
+    <id>https://devolutions.net/unigetui/</id>
+    <link href="https://devolutions.net/unigetui/"/>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <category term="Desktop Software"/>
+    <summary>One window for your package managers on Windows, macOS and Linux. Installs and updates from WinGet, Scoop, Chocolatey, Snap and more. Formerly WingetUI.</summary>
+  </entry>
   <entry>
     <title>addy.io</title>
     <id>https://addy.io</id>
@@ -397,13 +405,5 @@
     <updated>2026-08-25T00:00:00Z</updated>
     <category term="CLI Tools"/>
     <summary>Simplified, community-driven man pages. Practical examples for every command. Cut the noise.</summary>
-  </entry>
-  <entry>
-    <title>Trilium Notes</title>
-    <id>https://github.com/TriliumNext/Trilium</id>
-    <link href="https://github.com/TriliumNext/Trilium"/>
-    <updated>2026-08-25T00:00:00Z</updated>
-    <category term="Productivity"/>
-    <summary>Hierarchical note-taking app with powerful scripting. Relation maps, book notes, task management. Self-hostable.</summary>
   </entry>
 </feed>

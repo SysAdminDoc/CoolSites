@@ -2,7 +2,7 @@
 <opml version="2.0">
   <head>
     <title>CoolSites</title>
-    <dateModified>Sat, 05 Sep 2026 00:00:00 GMT</dateModified>
+    <dateModified>Mon, 07 Dec 2026 00:00:00 GMT</dateModified>
     <ownerName>SysAdminDoc</ownerName>
     <docs>http://opml.org/spec2.opml</docs>
   </head>
@@ -216,13 +216,12 @@
       <outline type="link" text="Tabby" title="Tabby" description="Modern terminal emulator. SSH client, serial port, tabs, splits, themes. Cross-platform and highly customizable." htmlUrl="https://tabby.sh"/>
       <outline type="link" text="TranslucentTB" title="TranslucentTB" description="Make your Windows taskbar transparent, blur, or acrylic. Lightweight, open source customization." htmlUrl="https://github.com/TranslucentTB/TranslucentTB"/>
       <outline type="link" text="Twinkle Tray" title="Twinkle Tray" description="Control monitor brightness from your system tray. Essential for multi-monitor setups." htmlUrl="https://twinkletray.com"/>
-      <outline type="link" text="UniGetUI" title="UniGetUI" description="Beautiful GUI for Windows package managers. Manage winget, Scoop, Chocolatey, pip, and npm packages from one interface." htmlUrl="https://www.marticliment.com/unigetui/"/>
+      <outline type="link" text="UniGetUI" title="UniGetUI" description="One window for your package managers on Windows, macOS and Linux. Installs and updates from WinGet, Scoop, Chocolatey, Snap and more. Formerly WingetUI." htmlUrl="https://devolutions.net/unigetui/"/>
       <outline type="link" text="Ventoy" title="Ventoy" description="Create a bootable USB with multiple ISOs. Just copy ISO files onto the USB. No reformatting needed." htmlUrl="https://www.ventoy.net"/>
       <outline type="link" text="VirtualBox" title="VirtualBox" description="Free and open source virtualization for x86 hardware. Run multiple operating systems simultaneously on your machine." htmlUrl="https://www.virtualbox.org/"/>
       <outline type="link" text="VLC" title="VLC" description="The universal media player. It plays everything: every format, every codec, every protocol. No questions asked." htmlUrl="https://www.videolan.org"/>
       <outline type="link" text="Warp" title="Warp" description="AI-powered terminal for Mac and Linux. Block-based interface, command search, workflows. Modern shell experience." htmlUrl="https://www.warp.dev"/>
       <outline type="link" text="WindHawk" title="WindHawk" description="Customize Windows programs and the OS itself. Community-made mods for Explorer, taskbar, and more." htmlUrl="https://windhawk.net"/>
-      <outline type="link" text="WingetUI" title="WingetUI" description="GUI for Windows package managers (winget, Scoop, Chocolatey). Install, update, and manage all your software from one interface." htmlUrl="https://www.marticliment.com/wingetui/"/>
       <outline type="link" text="WizTree" title="WizTree" description="Fastest disk space analyzer for Windows. It reads the MFT directly, so a 1TB drive scans in seconds." htmlUrl="https://diskanalyzer.com"/>
     </outline>
     <outline text="Dev Tools" title="Dev Tools">
