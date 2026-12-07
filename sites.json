@@ -8115,12 +8115,12 @@
   },
   {
     "name": "PuTTY",
-    "url": "https://www.putty.org",
+    "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
     "description": "The classic SSH and telnet client for Windows. Lightweight, portable, battle-tested for decades.",
     "category": "Networking",
     "openSource": true,
     "requiresAuth": false,
-    "updatedAt": "2026-06-25",
+    "updatedAt": "2026-12-07",
     "tags": [
       "ssh",
       "windows"
@@ -8129,7 +8129,8 @@
       "telnet"
     ],
     "linkStatus": "ok",
-    "lastCheckedAt": "2026-09-05"
+    "lastCheckedAt": "2026-12-07",
+    "lastReviewedAt": "2026-12-07"
   },
   {
     "name": "mRemoteNG",

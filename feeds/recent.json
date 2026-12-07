@@ -6,6 +6,21 @@
   "description": "Recently added and updated CoolSites directory entries.",
   "items": [
     {
+      "id": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+      "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+      "title": "PuTTY",
+      "summary": "The classic SSH and telnet client for Windows. Lightweight, portable, battle-tested for decades.",
+      "date_modified": "2026-12-07T00:00:00Z",
+      "tags": [
+        "Networking",
+        "ssh",
+        "windows",
+        "telnet"
+      ],
+      "_coolsites_category": "Networking",
+      "_coolsites_slug": "putty"
+    },
+    {
       "id": "https://devolutions.net/unigetui/",
       "url": "https://devolutions.net/unigetui/",
       "title": "UniGetUI",
@@ -766,22 +781,6 @@
       ],
       "_coolsites_category": "Sysadmin",
       "_coolsites_slug": "terraform"
-    },
-    {
-      "id": "https://tldr.sh",
-      "url": "https://tldr.sh",
-      "title": "tldr pages",
-      "summary": "Simplified, community-driven man pages. Practical examples for every command. Cut the noise.",
-      "date_modified": "2026-08-25T00:00:00Z",
-      "tags": [
-        "CLI Tools",
-        "community",
-        "cli",
-        "man pages",
-        "examples"
-      ],
-      "_coolsites_category": "CLI Tools",
-      "_coolsites_slug": "tldr-pages"
     }
   ]
 }

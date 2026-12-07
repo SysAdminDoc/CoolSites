@@ -7,6 +7,14 @@
   <updated>2026-12-07T00:00:00Z</updated>
   <generator version="2.4.0">CoolSites</generator>
   <entry>
+    <title>PuTTY</title>
+    <id>https://www.chiark.greenend.org.uk/~sgtatham/putty/</id>
+    <link href="https://www.chiark.greenend.org.uk/~sgtatham/putty/"/>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <category term="Networking"/>
+    <summary>The classic SSH and telnet client for Windows. Lightweight, portable, battle-tested for decades.</summary>
+  </entry>
+  <entry>
     <title>UniGetUI</title>
     <id>https://devolutions.net/unigetui/</id>
     <link href="https://devolutions.net/unigetui/"/>
@@ -397,13 +405,5 @@
     <updated>2026-08-25T00:00:00Z</updated>
     <category term="Sysadmin"/>
     <summary>Infrastructure as code. Define cloud resources in declarative config files. The industry standard.</summary>
-  </entry>
-  <entry>
-    <title>tldr pages</title>
-    <id>https://tldr.sh</id>
-    <link href="https://tldr.sh"/>
-    <updated>2026-08-25T00:00:00Z</updated>
-    <category term="CLI Tools"/>
-    <summary>Simplified, community-driven man pages. Practical examples for every command. Cut the noise.</summary>
   </entry>
 </feed>

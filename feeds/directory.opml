@@ -450,7 +450,7 @@
       <outline type="link" text="Netbird" title="Netbird" description="Open source WireGuard-based VPN. Zero-config mesh networking with SSO integration. Tailscale alternative." htmlUrl="https://netbird.io"/>
       <outline type="link" text="NetBox" title="NetBox" description="Open source IPAM and DCIM. Document networks, racks, devices, IP addresses, VLANS, circuits." htmlUrl="https://netboxlabs.com"/>
       <outline type="link" text="nmap" title="nmap" description="Network discovery and security auditing. Port scanning, OS detection, service versioning. The classic." htmlUrl="https://nmap.org"/>
-      <outline type="link" text="PuTTY" title="PuTTY" description="The classic SSH and telnet client for Windows. Lightweight, portable, battle-tested for decades." htmlUrl="https://www.putty.org"/>
+      <outline type="link" text="PuTTY" title="PuTTY" description="The classic SSH and telnet client for Windows. Lightweight, portable, battle-tested for decades." htmlUrl="https://www.chiark.greenend.org.uk/~sgtatham/putty/"/>
       <outline type="link" text="Termius" title="Termius" description="Modern SSH client. Cross-platform, sync between devices, SFTP, port forwarding. Free tier." htmlUrl="https://termius.com"/>
       <outline type="link" text="WinSCP" title="WinSCP" description="SFTP, FTP, and SCP client for Windows. File transfer and remote editing with a dual-pane interface." htmlUrl="https://winscp.net"/>
       <outline type="link" text="Wireshark" title="Wireshark" description="The world&apos;s foremost network protocol analyzer. Deep packet inspection for troubleshooting and analysis." htmlUrl="https://www.wireshark.org"/>

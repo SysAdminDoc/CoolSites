@@ -8,11 +8,11 @@
       "the site's own <link rel=\"icon\">",
       "/favicon.ico"
     ],
-    "fetchedAt": "2026-12-07T18:22:41.742Z",
+    "fetchedAt": "2026-12-07T18:23:51.144Z",
     "entries": 535,
-    "covered": 523,
-    "failed": 12,
-    "sha256": "64e20935ed3061cbb456092ac3297d93a18a476acdc720466ca8da5a513710b7"
+    "covered": 524,
+    "failed": 11,
+    "sha256": "907f6e7fe383b3f96243870e1e9a64959909797f7c05bcb9f656ac4f463ecc9e"
   },
   "stars": {
     "file": "stars.json",
@@ -33,11 +33,11 @@
     "sources": [
       "a headless Chrome screenshot of each entry URL, scaled and encoded by ffmpeg"
     ],
-    "fetchedAt": "2026-12-07T18:19:01.305Z",
+    "fetchedAt": "2026-12-07T18:23:48.200Z",
     "entries": 583,
-    "covered": 535,
-    "failed": 48,
-    "bytes": 3891673,
-    "sha256": "4888158c21d71cf0777b6efa95709cba8b7ff301f76f81ead76efda5f211c7a7"
+    "covered": 536,
+    "failed": 47,
+    "bytes": 3905667,
+    "sha256": "84eb99f17ed1714dc63bed5bb67399fdd78ef95a197103eeeedb6b5718de2884"
   }
 }
