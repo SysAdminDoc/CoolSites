@@ -6,7 +6,7 @@
      the site, so nothing but 'self' and inline data URIs is needed. Delivered as
      a meta tag because GitHub Pages cannot send response headers, which means
      frame-ancestors, report-uri and sandbox are ignored here by spec. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D4E8TR+jxiH1Jy2IZFAJ2kSMUi1KnDpiq17ZarKsM7I=' 'sha256-E9sqw8RvZtPy+znNT+2vh3hTY8RRlSspSvyi3q/xp7o=' 'sha256-wuAfjw/4YwK0WQmUJUIDObZFF1ynv0Cajdhj55I6mOI='; style-src 'self' 'sha256-ELPl8c8+OTigeexdryYgLPft1HjbW0xG7YJri5tZpMQ=' 'sha256-efCg1qvcMKFJuuMIy7wvZbUH4VzxyGxvhrS08zc9sJc=' 'sha256-xBuLAJlLB9wbC/ABGP8ZjJFvQXuEH33oVroixe5ZoDg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1Z7kZ5qvWcxQeAJN/eHXI9C30ZyJez+bFaLXXZs9zOs=' 'sha256-E9sqw8RvZtPy+znNT+2vh3hTY8RRlSspSvyi3q/xp7o=' 'sha256-wuAfjw/4YwK0WQmUJUIDObZFF1ynv0Cajdhj55I6mOI='; style-src 'self' 'sha256-ELPl8c8+OTigeexdryYgLPft1HjbW0xG7YJri5tZpMQ=' 'sha256-FvHeeDPy7w3d6JP1zhjVex1QW/yN2SxbPDlGLf9c2Zs=' 'sha256-xBuLAJlLB9wbC/ABGP8ZjJFvQXuEH33oVroixe5ZoDg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#08090d" id="metaThemeColor">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2563,6 +2563,48 @@
   .load-more-card { border-radius: 8px; }
   .footer { max-width: none; }
 
+  /* ── Preview view ──
+     A screenshot above each card. The card already says everything in text, so
+     the picture is decoration: hidden from assistive technology and kept out of
+     the tab order, with the same link the card footer carries. */
+  .view-btn[hidden] { display: none; }
+  .grid.preview-view .card { contain-intrinsic-size: auto 340px; }
+  .card-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    border-radius: 4px 7px 0 0;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--cat-c, var(--accent)) 12%, var(--bg-card));
+  }
+  .card-thumb canvas,
+  .card-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .card-thumb img {
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.4s ease;
+  }
+  .card-thumb img.is-loaded { opacity: 1; }
+  .card:hover .card-thumb img { transform: scale(1.025); }
+  .card-thumb-initial {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 2.6rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--cat-c, var(--accent)) 55%, var(--text-muted));
+  }
+
   @media (max-width: 1180px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -2905,6 +2947,9 @@
       <button class="view-btn" id="listViewBtn" title="List view" aria-label="List view" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
+      <button class="view-btn" id="previewViewBtn" title="Preview view" aria-label="Preview view, with a screenshot of each site" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
     </div>
   </div>
   <div class="active-facets" id="activeFacets" hidden></div>
@@ -2953,6 +2998,8 @@ let SITE_BY_URL = new Map();
 let STAR_COUNTS = {};
 let FAVICON_CACHE = {};
 let CACHE_MANIFEST = {};
+// null until the preview view has asked for it.
+let THUMB_CACHE = null;
 let DATA_SOURCE = 'network';
 
 // Everything the diagnostics panel reports. Kept in memory only: no beacon, no
@@ -2983,7 +3030,10 @@ const DATA_FILES = {
   categories: './categories.json',
   stars: './stars.json',
   cacheManifest: './cache-manifest.json',
-  favicons: './favicons.json'
+  favicons: './favicons.json',
+  // Not part of loadAppData. Only the preview view reads it, so it is fetched
+  // the first time somebody asks for that view and never by anyone who does not.
+  thumbs: './thumbs.json'
 };
 
 async function loadJson(url, fallback) {
@@ -3093,7 +3143,8 @@ async function retryDataLoad() {
 // ════════════════════════════════════════════════════════════════
 //  APP STATE & LOGIC
 // ════════════════════════════════════════════════════════════════
-const VIEW_MODES = ['grid', 'list'];
+const VIEW_MODES = ['grid', 'list', 'preview'];
+const VIEW_BUTTONS = [['gridViewBtn', 'grid'], ['listViewBtn', 'list'], ['previewViewBtn', 'preview']];
 const SORT_MODES = ['default', 'az', 'za', 'shuffle', 'recent'];
 const MAX_QUERY_LENGTH = 120;
 
@@ -3177,21 +3228,66 @@ function writeUrlState() {
 function syncControlsToState() {
   document.getElementById('searchInput').value = searchTerm;
   document.getElementById('sortSelect').value = sortMode;
-  const isList = viewMode === 'list';
-  for (const [id, active] of [['listViewBtn', isList], ['gridViewBtn', !isList]]) {
-    const button = document.getElementById(id);
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  }
+  syncViewButtons();
   updateMetadataFilters();
   buildFilters();
+}
+
+// The manifest is already on the page, so it can say whether there are any
+// thumbnails without fetching the index of them. A copy of the directory with
+// none (the packaged single file, a fork that never ran update:thumbs) simply
+// has no preview button.
+function thumbsAvailable() {
+  return Number(CACHE_MANIFEST?.thumbs?.covered) > 0;
+}
+
+// Settles true once the index is in hand. A fetch that failed is forgotten, so
+// the next press asks again instead of drawing initials until a reload.
+let _thumbsLoading = null;
+function loadThumbs() {
+  if (!_thumbsLoading) {
+    _thumbsLoading = loadJson(DATA_FILES.thumbs, null).then(thumbs => {
+      const usable = Boolean(thumbs) && typeof thumbs === 'object' && !Array.isArray(thumbs);
+      if (usable) THUMB_CACHE = thumbs;
+      else _thumbsLoading = null;
+      return usable;
+    });
+  }
+  return _thumbsLoading;
+}
+
+function syncViewButtons() {
+  document.getElementById('previewViewBtn').hidden = !thumbsAvailable();
+  for (const [id, mode] of VIEW_BUTTONS) {
+    const button = document.getElementById(id);
+    button.classList.toggle('active', viewMode === mode);
+    button.setAttribute('aria-pressed', String(viewMode === mode));
+  }
+}
+
+// The one place the view changes. A link to ?view=preview opened on a copy
+// with no thumbnails lands on the grid instead of a page of empty frames. So
+// does one whose index can't be fetched, which is what offline looks like
+// before the preview has ever been opened. The promise settles once whatever
+// the view needs has arrived.
+function setViewMode(mode) {
+  viewMode = mode === 'preview' && !thumbsAvailable() ? 'grid' : mode;
+  syncViewButtons();
+  if (viewMode !== 'preview') return Promise.resolve();
+  return loadThumbs().then(loaded => {
+    // A reader who picked another view while this was loading keeps it.
+    if (loaded || viewMode !== 'preview') return;
+    viewMode = 'grid';
+    syncViewButtons();
+    showToast("Previews didn't load. Try again when you're online.");
+  });
 }
 
 window.addEventListener('popstate', () => {
   const state = readUrlState();
   searchTerm = state.q;
   activeFilter = state.cat;
-  viewMode = state.view;
+  const viewReady = setViewMode(state.view);
   sortMode = state.sort;
   openSourceOnly = state.oss;
   noAuthOnly = state.noauth;
@@ -3203,7 +3299,7 @@ window.addEventListener('popstate', () => {
   // search term the reader just navigated away from straight back.
   clearTimeout(_searchTimer);
   syncControlsToState();
-  renderGrid();
+  viewReady.then(() => renderGrid());
 });
 const _initState = readUrlState();
 let activeFilter = _initState.cat;
@@ -3707,7 +3803,7 @@ function buildCard(site, index) {
 
   return `
     <article class="card${bmClass}${pickClass}${compareClass}" data-url="${escUrl}" data-accent="${escAttr(category.color)}">
-      <div class="card-body">
+      ${viewMode === 'preview' ? buildThumb(site, escUrl) : ''}<div class="card-body">
         <div class="card-header">
           <div class="card-icon">${favicon
             ? `<img data-src="${escAttr(favicon)}" alt="" width="20" height="20" data-initial="${escAttr(getInitial(site.name))}" class="favicon-img">`
@@ -3748,9 +3844,153 @@ function buildCard(site, index) {
   `;
 }
 
+// The same shape the generator and the lint hold a file name to. thumbs.json is
+// this site's own file, but a name is about to become part of a URL, and one
+// that is not a plain .avif name has no business being fetched.
+const THUMB_FILE_PATTERN = /^[a-z0-9][a-z0-9.-]{0,90}\.avif$/;
+// Thumbnails that have already arrived. Showing more cards rebuilds the grid,
+// and without this every picture on screen would fade in a second time.
+const _loadedThumbs = new Set();
+
+// The screenshot that sits above a card in the preview view. Until it arrives
+// the frame holds a blur decoded from about twenty bytes of ThumbHash, so the
+// card keeps its shape and roughly its colours while the image loads. An entry
+// with no screenshot (a bot wall, a page that shows the visitor's address) gets
+// its initial instead.
+function buildThumb(site, escUrl) {
+  const link = `<a href="${escUrl}" class="card-thumb" target="_blank" rel="nofollow ugc noopener noreferrer" tabindex="-1" aria-hidden="true"`;
+  const record = THUMB_CACHE ? THUMB_CACHE[site.url] : null;
+  if (!record || typeof record.file !== 'string' || !THUMB_FILE_PATTERN.test(record.file)) {
+    return `${link}><span class="card-thumb-initial">${escHtml(getInitial(site.name))}</span></a>`;
+  }
+  // The capture date rides along so a retaken screenshot is a new address. The
+  // service worker serves images cache-first and would otherwise hand back the
+  // old picture for as long as the cache lived.
+  const src = `./thumbs/${record.file}?v=${encodeURIComponent(record.capturedAt || '')}`;
+  const image = _loadedThumbs.has(src)
+    ? `<img class="thumb-img is-loaded" src="${escAttr(src)}"`
+    : `<img class="thumb-img" data-src="${escAttr(src)}"`;
+  return `${link} data-thumb-hash="${escAttr(typeof record.hash === 'string' ? record.hash : '')}"><canvas width="32" height="20"></canvas>${image} alt="" width="480" height="300" decoding="async"></a>`;
+}
+
+// thumbhash-decoder:start
+// Adapted from thumbhash by Evan Wallace (https://github.com/evanw/thumbhash),
+// MIT licence. The same decoder as scripts/lib/thumbhash.js, repeated here
+// because the page loads no script files. Returns { w, h, rgba } with the
+// longer side at 32 pixels.
+function thumbHashToRGBA(hash) {
+  const { PI, min, max, cos, round } = Math;
+  const header24 = hash[0] | (hash[1] << 8) | (hash[2] << 16);
+  const header16 = hash[3] | (hash[4] << 8);
+  const lDc = (header24 & 63) / 63;
+  const pDc = ((header24 >> 6) & 63) / 31.5 - 1;
+  const qDc = ((header24 >> 12) & 63) / 31.5 - 1;
+  const lScale = ((header24 >> 18) & 31) / 31;
+  const hasAlpha = header24 >> 23;
+  const pScale = ((header16 >> 3) & 63) / 63;
+  const qScale = ((header16 >> 9) & 63) / 63;
+  const isLandscape = header16 >> 15;
+  const lx = max(3, isLandscape ? hasAlpha ? 5 : 7 : header16 & 7);
+  const ly = max(3, isLandscape ? header16 & 7 : hasAlpha ? 5 : 7);
+  const aDc = hasAlpha ? (hash[5] & 15) / 15 : 1;
+  const aScale = (hash[5] >> 4) / 15;
+
+  const acStart = hasAlpha ? 6 : 5;
+  let acIndex = 0;
+  const decodeChannel = (nx, ny, scale) => {
+    const ac = [];
+    for (let cy = 0; cy < ny; cy++) {
+      for (let cx = cy ? 0 : 1; cx * ny < nx * (ny - cy); cx++) {
+        ac.push((((hash[acStart + (acIndex >> 1)] >> ((acIndex++ & 1) << 2)) & 15) / 7.5 - 1) * scale);
+      }
+    }
+    return ac;
+  };
+  const lAc = decodeChannel(lx, ly, lScale);
+  const pAc = decodeChannel(3, 3, pScale * 1.25);
+  const qAc = decodeChannel(3, 3, qScale * 1.25);
+  const aAc = hasAlpha && decodeChannel(5, 5, aScale);
+
+  const ratioX = isLandscape ? hasAlpha ? 5 : 7 : hash[3] & 7;
+  const ratioY = isLandscape ? hash[3] & 7 : hasAlpha ? 5 : 7;
+  const ratio = ratioX / ratioY;
+  const w = round(ratio > 1 ? 32 : 32 * ratio);
+  const h = round(ratio > 1 ? 32 / ratio : 32);
+  const rgba = new Uint8Array(w * h * 4);
+  const fx = [];
+  const fy = [];
+  for (let y = 0, i = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, i += 4) {
+      let l = lDc;
+      let p = pDc;
+      let q = qDc;
+      let a = aDc;
+
+      for (let cx = 0, n = max(lx, hasAlpha ? 5 : 3); cx < n; cx++) fx[cx] = cos(PI / w * (x + 0.5) * cx);
+      for (let cy = 0, n = max(ly, hasAlpha ? 5 : 3); cy < n; cy++) fy[cy] = cos(PI / h * (y + 0.5) * cy);
+
+      for (let cy = 0, j = 0; cy < ly; cy++) {
+        for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx * ly < lx * (ly - cy); cx++, j++) l += lAc[j] * fx[cx] * fy2;
+      }
+      for (let cy = 0, j = 0; cy < 3; cy++) {
+        for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx < 3 - cy; cx++, j++) {
+          const f = fx[cx] * fy2;
+          p += pAc[j] * f;
+          q += qAc[j] * f;
+        }
+      }
+      if (hasAlpha) {
+        for (let cy = 0, j = 0; cy < 5; cy++) {
+          for (let cx = cy ? 0 : 1, fy2 = fy[cy] * 2; cx < 5 - cy; cx++, j++) a += aAc[j] * fx[cx] * fy2;
+        }
+      }
+
+      const b = l - 2 / 3 * p;
+      const r = (3 * l - b + q) / 2;
+      const g = r - q;
+      rgba[i] = max(0, 255 * min(1, r));
+      rgba[i + 1] = max(0, 255 * min(1, g));
+      rgba[i + 2] = max(0, 255 * min(1, b));
+      rgba[i + 3] = max(0, 255 * min(1, a));
+    }
+  }
+  return { w, h, rgba };
+}
+// thumbhash-decoder:end
+
+// Paints the blur into every thumbnail frame in `root`. Called after every
+// innerHTML that can produce one, the same way paintAccents is.
+function paintThumbs(root) {
+  for (const frame of root.querySelectorAll('[data-thumb-hash]')) {
+    try {
+      const hash = Uint8Array.from(atob(frame.dataset.thumbHash), character => character.charCodeAt(0));
+      if (hash.length < 5) continue;
+      const { w, h, rgba } = thumbHashToRGBA(hash);
+      const canvas = frame.querySelector('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext('2d');
+      const pixels = context.createImageData(w, h);
+      pixels.data.set(rgba);
+      context.putImageData(pixels, 0, 0);
+    } catch { /* a hash that will not decode leaves the frame its plain colour */ }
+  }
+}
+
+// load does not bubble, so this listens on the way down instead.
+document.addEventListener('load', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || !img.classList.contains('thumb-img')) return;
+  _loadedThumbs.add(img.getAttribute('src'));
+  img.classList.add('is-loaded');
+}, true);
+
 // Safety net for a cached icon the browser refuses to decode.
 document.addEventListener('error', (e) => {
   const img = e.target;
+  // A thumbnail that fails leaves its blur in place, which is a better thing
+  // to look at than a broken-image icon.
+  if (img.tagName === 'IMG' && img.classList.contains('thumb-img')) { img.remove(); return; }
   if (img.tagName !== 'IMG' || !img.classList.contains('favicon-img')) return;
   const initial = img.dataset.initial || '';
   const replacement = document.createElement('span');
@@ -3847,12 +4087,15 @@ function _renderGridInner() {
     ? `${base}, closest matches`
     : base;
 
-  grid.className = viewMode === 'list' ? 'grid list-view' : 'grid';
+  grid.className = viewMode === 'list' ? 'grid list-view' : viewMode === 'preview' ? 'grid preview-view' : 'grid';
   buildFacets(filtered);
   paintAccents(grid);
+  paintThumbs(grid);
   _faviconObserver.disconnect();
   _loadMoreObserver.disconnect();
-  grid.querySelectorAll('img.favicon-img[data-src]').forEach(img => _faviconObserver.observe(img));
+  // Thumbnails wait for the same observer the icons do. All it knows is how to
+  // move data-src to src when an image gets near the viewport.
+  grid.querySelectorAll('img.favicon-img[data-src], img.thumb-img[data-src]').forEach(img => _faviconObserver.observe(img));
   const moreButton = grid.querySelector('.load-more-card');
   if (moreButton) _loadMoreObserver.observe(moreButton);
   updateCompareTray();
@@ -4271,22 +4514,11 @@ document.addEventListener('keydown', e => {
 });
 
 // ── View toggles ──
-document.getElementById('gridViewBtn').addEventListener('click', () => {
-  viewMode = 'grid';
-  document.getElementById('gridViewBtn').classList.add('active');
-  document.getElementById('gridViewBtn').setAttribute('aria-pressed', 'true');
-  document.getElementById('listViewBtn').classList.remove('active');
-  document.getElementById('listViewBtn').setAttribute('aria-pressed', 'false');
-  renderGrid();
-});
-document.getElementById('listViewBtn').addEventListener('click', () => {
-  viewMode = 'list';
-  document.getElementById('listViewBtn').classList.add('active');
-  document.getElementById('listViewBtn').setAttribute('aria-pressed', 'true');
-  document.getElementById('gridViewBtn').classList.remove('active');
-  document.getElementById('gridViewBtn').setAttribute('aria-pressed', 'false');
-  renderGrid();
-});
+for (const [id, mode] of VIEW_BUTTONS) {
+  document.getElementById(id).addEventListener('click', () => {
+    setViewMode(mode).then(() => renderGrid());
+  });
+}
 document.getElementById('compareModeBtn').addEventListener('click', toggleCompareMode);
 document.getElementById('compareOpenBtn').addEventListener('click', openCompareModal);
 document.getElementById('compareClearBtn').addEventListener('click', () => {
@@ -5580,6 +5812,7 @@ async function collectDiagnostics() {
       // Only the real ones: a false records a domain checked and found to have
       // none, and counting those as coverage overstates what actually renders.
       favicons: describeCache('favicons', Object.values(FAVICON_CACHE).filter(value => typeof value === 'string').length, ''),
+      thumbnails: describeCache('thumbs', Number(CACHE_MANIFEST?.thumbs?.covered) || 0, ''),
       lastLoad: DIAGNOSTICS.lastLoadAt || 'never completed',
       newestEntry: SITES.length ? formatDataAge() : 'no data'
     },
@@ -5690,15 +5923,13 @@ async function boot() {
   updateMetadataFilters();
   if (searchTerm) document.getElementById('searchInput').value = searchTerm;
   if (sortMode !== 'default') document.getElementById('sortSelect').value = sortMode;
-  if (viewMode === 'list') {
-    document.getElementById('listViewBtn').classList.add('active');
-    document.getElementById('listViewBtn').setAttribute('aria-pressed', 'true');
-    document.getElementById('gridViewBtn').classList.remove('active');
-    document.getElementById('gridViewBtn').setAttribute('aria-pressed', 'false');
-  }
+  syncViewButtons();
 
   try {
     await loadAppData();
+    // Only now is there a manifest to say whether this copy has thumbnails, so
+    // this is where a ?view=preview link is either honoured or sent to the grid.
+    await setViewMode(viewMode);
     buildFilters();
     renderGrid();
     renderDock();

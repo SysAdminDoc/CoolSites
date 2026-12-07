@@ -4,6 +4,10 @@ All notable changes to CoolSites will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **A preview view with a screenshot above each card.** It's a third button beside grid and list. The compact grid is still the default, and a reader who never opens the preview downloads nothing for it. Each picture is a 480x300 AVIF of a few kilobytes that loads as it scrolls into view. Until it arrives the card shows a blur decoded from a [ThumbHash](https://github.com/evanw/thumbhash), which is Evan Wallace's work and is credited in `NOTICE`. The screenshots are taken locally with `npm run update:thumbs` and committed, so no screenshot service sees what anyone is browsing. Pages behind a bot wall, pages that render blank and pages that print the visitor's own address or town get no picture, and their cards show the site's initial instead.
+
 ### Fixed
 
 - **A packaged copy hid every star count.** `npm run package` left `cache-manifest.json` out of `dist/`, and the page won't show a count it can't date. The manifest ships in the package now.

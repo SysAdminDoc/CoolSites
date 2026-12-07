@@ -18,70 +18,13 @@
 // SVG is left alone. It is already resolution-independent, and rasterising it to
 // 32px would throw that away to save bytes it mostly does not cost.
 
-const fs = require('node:fs');
-const { spawn } = require('node:child_process');
-const os = require('node:os');
-const path = require('node:path');
+const { startChrome, removeProfile } = require('./chrome');
 
 const RENDER_SIZE = 32;
 // Below this a re-encode cannot win back more than it costs in churn: the median
 // cached icon is about 1KB and already close to what 32px can be.
 const DEFAULT_THRESHOLD = 2048;
-const CHROME_START_TIMEOUT_MS = 20000;
 const EVALUATE_TIMEOUT_MS = 15000;
-
-function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium'
-  ].filter(Boolean);
-  const executable = candidates.find(candidate => fs.existsSync(candidate));
-  if (!executable) throw new Error('Chrome or Edge was not found; set CHROME_PATH to re-encode icons');
-  return executable;
-}
-
-async function startChrome() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'coolsites-icons-'));
-  const child = spawn(findChrome(), [
-    '--headless=new',
-    '--disable-gpu',
-    '--no-first-run',
-    '--no-default-browser-check',
-    `--user-data-dir=${profile}`,
-    '--remote-debugging-port=0',
-    'about:blank'
-  ], { stdio: ['ignore', 'pipe', 'pipe'] });
-
-  let output = '';
-  const append = chunk => { output += String(chunk); };
-  child.stdout.on('data', append);
-  child.stderr.on('data', append);
-
-  const started = Date.now();
-  while (Date.now() - started < CHROME_START_TIMEOUT_MS) {
-    const match = /ws:\/\/[^\s]+/.exec(output);
-    if (match) return { child, profile, webSocketUrl: match[0] };
-    if (child.exitCode !== null) break;
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  // Reached only when Chrome never announced itself. reencodeAll's finally
-  // block does not exist yet at this point, so the profile this function made
-  // is this function's to clean up.
-  child.kill();
-  removeProfile(profile);
-  throw new Error(`Chrome did not report a debugging endpoint:\n${output}`);
-}
-
-// Chrome holds the profile directory briefly after exit on Windows, so this
-// retries rather than reporting a failure nobody can act on.
-function removeProfile(profile) {
-  try {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-  } catch { /* a leftover temp profile is not worth failing a run over */ }
-}
 
 // The smallest CDP client that can run one expression and read the answer back.
 // Node 22 ships a global WebSocket, so this needs nothing installed.
@@ -177,7 +120,7 @@ async function reencodeAll(cache, { threshold = DEFAULT_THRESHOLD, onProgress } 
 
   if (!targets.length) return { checked: 0, shrunk: 0, savedBytes: 0, failures: [] };
 
-  const chrome = await startChrome();
+  const chrome = await startChrome({ profilePrefix: 'coolsites-icons-' });
   let session;
   const failures = [];
   let shrunk = 0;

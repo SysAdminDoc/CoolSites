@@ -1349,6 +1349,193 @@ test('CoolSites golden path works in a real browser', { timeout: 90000 }, async 
   }
 });
 
+test('the preview view paints a blur, loads the screenshot, and costs nothing until it is asked for', { timeout: 90000 }, async () => {
+  const thumbs = JSON.parse(fs.readFileSync(path.join(ROOT, 'thumbs.json'), 'utf8'));
+  const hasThumbnail = url => Boolean(thumbs[url] && thumbs[url].file);
+  const server = await startLocalServer();
+  const chrome = await startChrome();
+  let connection;
+  let page;
+
+  try {
+    connection = await CdpConnection.connect(chrome.webSocketUrl);
+    page = await createPage(connection, server.url);
+    await waitFor(page, "document.readyState === 'complete' && document.querySelectorAll('#grid .card').length > 0");
+
+    const before = await page.evaluate(`({
+      offered: !document.getElementById('previewViewBtn').hidden,
+      frames: document.querySelectorAll('#grid .card-thumb').length,
+      fetched: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => /thumbs/.test(name))
+    })`);
+    assert.equal(before.offered, true, 'a copy with thumbnails should offer the preview view');
+    assert.equal(before.frames, 0, 'the default grid stays the compact one');
+    assert.deepEqual(before.fetched, [], 'a reader who stays on the grid should not pay for thumbs.json or a single image');
+
+    await page.evaluate("document.getElementById('previewViewBtn').click()");
+    await waitFor(page, "document.querySelectorAll('#grid.preview-view .card-thumb').length > 0");
+    // The top row can be all entries without a screenshot (a speed test shows the
+    // visitor's own connection), and this small window puts the next row past
+    // the lazy-load margin. A reader scrolls down to the first picture.
+    await page.evaluate("document.querySelector('#grid .card-thumb img').scrollIntoView({ block: 'center' })");
+    await waitFor(page, "document.querySelectorAll('#grid .card-thumb img.is-loaded').length > 0");
+    const preview = await page.evaluate(`(() => {
+      const cards = [...document.querySelectorAll('#grid .card')].map(card => {
+        const frame = card.querySelector(':scope > .card-thumb');
+        if (!frame) return { url: card.dataset.url, frame: false };
+        const canvas = frame.querySelector('canvas');
+        let painted = false;
+        if (canvas) {
+          const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+          for (let i = 3; i < data.length; i += 4) if (data[i] === 255) { painted = true; break; }
+        }
+        return {
+          url: card.dataset.url,
+          frame: true,
+          hashed: Boolean(frame.dataset.thumbHash),
+          painted,
+          initial: Boolean(frame.querySelector('.card-thumb-initial')),
+          href: frame.getAttribute('href'),
+          rel: frame.rel,
+          hidden: frame.getAttribute('aria-hidden'),
+          tabIndex: frame.tabIndex
+        };
+      });
+      return {
+        cards,
+        loaded: [...document.querySelectorAll('#grid .card-thumb img.is-loaded')]
+          .map(img => ({ src: img.getAttribute('src'), width: img.naturalWidth, height: img.naturalHeight })),
+        waiting: document.querySelectorAll('#grid .card-thumb img[data-src]').length,
+        search: location.search,
+        previewPressed: document.getElementById('previewViewBtn').getAttribute('aria-pressed'),
+        gridPressed: document.getElementById('gridViewBtn').getAttribute('aria-pressed'),
+        violations: window.__cspViolations
+      };
+    })()`);
+    assert.ok(preview.cards.length > 0);
+    assert.ok(preview.cards.some(card => card.hashed), 'some of the rendered cards should have a screenshot');
+    for (const card of preview.cards) {
+      assert.equal(card.frame, true, `${card.url} should have a thumbnail frame`);
+      assert.equal(card.hashed, hasThumbnail(card.url), `${card.url} should show a screenshot exactly when thumbs.json has one`);
+      if (card.hashed) assert.equal(card.painted, true, `${card.url} should have its blur painted before the image arrives`);
+      else assert.equal(card.initial, true, `${card.url} has no screenshot and should show its initial`);
+      assert.equal(card.href, card.url);
+      assert.ok(['nofollow', 'ugc', 'noopener'].every(token => card.rel.includes(token)), `the picture is a link out, so it carries the same rel as the others: ${card.rel}`);
+      assert.equal(card.hidden, 'true', 'the picture repeats the card, so assistive technology skips it');
+      assert.equal(card.tabIndex, -1, 'and it stays out of the tab order');
+    }
+    for (const image of preview.loaded) {
+      assert.match(image.src, /^\.\/thumbs\/[a-z0-9.-]+\.avif\?v=\d{4}-\d{2}-\d{2}$/, 'thumbnails are this site\'s own files, addressed with their capture date');
+      assert.deepEqual([image.width, image.height], [480, 300]);
+    }
+    assert.ok(preview.waiting > 0, 'screenshots far below the fold wait until they are scrolled to');
+    assert.match(preview.search, /view=preview/, 'the view belongs in the link, like the list view does');
+    assert.equal(preview.previewPressed, 'true');
+    assert.equal(preview.gridPressed, 'false');
+    assert.deepEqual(preview.violations, [], 'the policy must allow the page its own thumbnails');
+
+    // Scrolling to the end rebuilds the grid with more cards in it. A picture
+    // that had already arrived must come back as itself, not fade in again.
+    const kept = await page.evaluate(`(() => {
+      const src = document.querySelector('#grid .card-thumb img.is-loaded').getAttribute('src');
+      _renderGridInner();
+      const again = [...document.querySelectorAll('#grid .card-thumb img')].find(img => img.getAttribute('src') === src);
+      return Boolean(again && again.classList.contains('is-loaded'));
+    })()`);
+    assert.equal(kept, true, 'a rebuilt grid should not replay the fade for pictures already on screen');
+
+    // Back and Forward restore the view like any other part of the state.
+    await page.evaluate("document.getElementById('gridViewBtn').click()");
+    await waitFor(page, "!document.getElementById('grid').classList.contains('preview-view') && !document.querySelector('#grid .card-thumb')");
+    assert.doesNotMatch(await page.evaluate('location.search'), /view=/);
+    await page.evaluate('history.back()');
+    await waitFor(page, "document.querySelectorAll('#grid.preview-view .card-thumb').length > 0");
+    assert.equal(await page.evaluate("document.getElementById('previewViewBtn').getAttribute('aria-pressed')"), 'true');
+
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+    await page.send('Page.reload', { ignoreCache: false });
+    await waitFor(page, "document.querySelectorAll('#grid.preview-view .card-thumb').length > 0");
+    await waitFor(page, "document.fonts.ready.then(() => document.fonts.status === 'loaded')");
+    const mobile = await page.evaluate(`(() => {
+      const viewport = document.documentElement.clientWidth;
+      const outside = [...document.querySelectorAll('.results-bar, .view-btn:not([hidden]), #grid .card, #grid .card-thumb')]
+        .map(node => ({ node: node.id || node.className, box: node.getBoundingClientRect() }))
+        .filter(entry => entry.box.width > 0 && (entry.box.right > viewport + 1 || entry.box.left < -1))
+        .map(entry => entry.node + ' ' + Math.round(entry.box.left) + '..' + Math.round(entry.box.right));
+      const frame = document.querySelector('#grid .card-thumb').getBoundingClientRect();
+      return {
+        viewport,
+        outside: [...new Set(outside)].slice(0, 6),
+        overflow: document.documentElement.scrollWidth <= viewport + 1,
+        shape: frame.width / frame.height
+      };
+    })()`);
+    assert.equal(mobile.viewport, 375, 'device metrics override should apply');
+    assert.deepEqual(mobile.outside, [], 'the extra view button and the pictures must fit a phone');
+    assert.equal(mobile.overflow, true, 'the preview view should not scroll sideways on a phone');
+    assert.ok(Math.abs(mobile.shape - 1.6) < 0.05, `a frame keeps the 8:5 shape of the screenshot, got ${mobile.shape}`);
+    await page.send('Emulation.clearDeviceMetricsOverride');
+
+    // A copy with no thumbnails: the packaged single file, or a fork that never
+    // ran update:thumbs. The manifest is what announces them, so taking it away
+    // is that copy. The link asked for the preview and has to land on the grid.
+    await page.send('Network.setBypassServiceWorker', { bypass: true });
+    await page.send('Network.setBlockedURLs', { urls: ['https://*', '*cache-manifest.json*'] });
+    await page.send('Page.navigate', { url: `${server.url}?view=preview&sort=az` });
+    await waitFor(page, "document.readyState === 'complete' && document.querySelectorAll('#grid .card').length > 0");
+    const without = await page.evaluate(`({
+      display: getComputedStyle(document.getElementById('previewViewBtn')).display,
+      className: document.getElementById('grid').className,
+      frames: document.querySelectorAll('#grid .card-thumb').length,
+      search: location.search,
+      gridPressed: document.getElementById('gridViewBtn').getAttribute('aria-pressed'),
+      fetched: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => /thumbs/.test(name))
+    })`);
+    assert.equal(without.display, 'none', 'with no thumbnails there is no preview button to press');
+    assert.equal(without.className, 'grid');
+    assert.equal(without.frames, 0, 'and no empty frames');
+    assert.equal(without.search, '?sort=az', 'the link is corrected to what is actually showing, and keeps the rest');
+    assert.equal(without.gridPressed, 'true');
+    assert.deepEqual(without.fetched, [], 'nothing about thumbnails is requested');
+
+    // Offline before the preview was ever opened: the manifest is saved, the
+    // index of thumbnails is not. That lands on the grid with a word about why,
+    // and the failure is not remembered once the index can be fetched again.
+    await page.send('Network.setBlockedURLs', { urls: ['https://*', '*thumbs.json*'] });
+    await page.send('Page.navigate', { url: `${server.url}?view=preview&sort=az` });
+    await waitFor(page, "document.readyState === 'complete' && document.querySelectorAll('#grid .card').length > 0");
+    await waitFor(page, "document.getElementById('toast').classList.contains('visible')");
+    const unreachable = await page.evaluate(`({
+      offered: !document.getElementById('previewViewBtn').hidden,
+      className: document.getElementById('grid').className,
+      frames: document.querySelectorAll('#grid .card-thumb').length,
+      search: location.search,
+      gridPressed: document.getElementById('gridViewBtn').getAttribute('aria-pressed'),
+      toast: document.getElementById('toast').textContent
+    })`);
+    assert.equal(unreachable.offered, true, 'the button stays, since the thumbnails exist');
+    assert.equal(unreachable.className, 'grid', 'a page of initials is worse than the grid');
+    assert.equal(unreachable.frames, 0);
+    assert.equal(unreachable.search, '?sort=az');
+    assert.equal(unreachable.gridPressed, 'true');
+    assert.match(unreachable.toast, /Previews didn't load/, 'the reader is told why the view did not change');
+
+    await page.send('Network.setBlockedURLs', { urls: ['https://*'] });
+    await page.evaluate("document.getElementById('previewViewBtn').click()");
+    await waitFor(page, "document.querySelectorAll('#grid.preview-view .card-thumb canvas').length > 0");
+    assert.equal(await page.evaluate("document.getElementById('previewViewBtn').getAttribute('aria-pressed')"), 'true', 'a second try works once the index is reachable');
+  } finally {
+    if (page && connection) {
+      try { await connection.send('Target.closeTarget', { targetId: page.targetId }); } catch {}
+    }
+    if (connection) connection.close();
+    await stopProcess(chrome.process);
+    await stopProcess(server.process);
+    try {
+      fs.rmSync(chrome.profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    } catch {}
+  }
+});
+
 class CdpConnection {
   constructor(socket) {
     this.socket = socket;

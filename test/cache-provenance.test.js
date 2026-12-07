@@ -1,7 +1,7 @@
 'use strict';
 
-// stars.json and favicons.json are the two files here that are copies of
-// somebody else's data. A copy with no date on it is indistinguishable from a
+// stars.json, favicons.json and thumbs.json are the files here that are copies
+// of somebody else's data. A copy with no date on it is indistinguishable from a
 // fresh one, and a star count is exactly the kind of number that looks current
 // whatever its age. These gate the record that says otherwise.
 
@@ -37,7 +37,7 @@ function lintWith(mutate) {
 }
 
 test('every cache says where it came from, when, and what it hashed to', () => {
-  for (const key of ['stars', 'favicons']) {
+  for (const key of ['stars', 'favicons', 'thumbs']) {
     const entry = MANIFEST[key];
     assert.ok(entry, `${key} needs a manifest record`);
     assert.match(entry.fetchedAt, /^\d{4}-\d{2}-\d{2}T/, `${key}.fetchedAt has to be an ISO timestamp`);

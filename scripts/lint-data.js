@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { computeMetadata, renderTargets, LEGACY_IMPORT_DATE, MAX_LEGACY_DATED, freshness, hasRealProvenance } = require('./lib/metadata');
 const { MANIFEST_FILE, hashOf } = require('./lib/cache-manifest');
+const { THUMBS_FILE, THUMB_DIR, checkThumbs, checkThumbsRecord } = require('./lib/thumbnails');
 
 const root = path.resolve(__dirname, '..');
 const sourceOnly = process.argv.includes('--source-only');
@@ -195,6 +196,7 @@ function validateSourceData() {
   const collections = readOptionalJson('collections.json', []);
   const stars = readOptionalJson('stars.json', {});
   const favicons = readOptionalJson('favicons.json', {});
+  const thumbs = readOptionalJson(THUMBS_FILE, null);
   const siteSchema = readJson('schemas/site.schema.json');
   const categorySchema = readJson('schemas/category.schema.json');
   const collectionSchema = readJson('schemas/collection.schema.json');
@@ -444,7 +446,17 @@ function validateSourceData() {
     addError(`favicons.json is ${(faviconBytes / 1024).toFixed(0)}KB, over the ${(MAX_FAVICON_FILE_BYTES / 1024)}KB ceiling. Every reader downloads this file in full.`);
   }
 
-  checkCacheManifest({ stars, favicons });
+  // Thumbnails are optional as a whole: a copy of the directory with no
+  // thumbs.json and no thumbs/ is complete, and the page leaves the preview view
+  // out. What cannot be allowed is half of it, images nothing points at or
+  // records with no image, because both are invisible until a reader hits one.
+  const thumbDir = path.join(root, THUMB_DIR);
+  const imagesOnDisk = fs.existsSync(thumbDir) && fs.readdirSync(thumbDir).length > 0;
+  if (thumbs !== null || imagesOnDisk) {
+    for (const problem of checkThumbs({ thumbs: thumbs === null ? {} : thumbs, siteUrls: urls, root })) addError(problem);
+  }
+
+  checkCacheManifest({ stars, favicons, thumbs });
 
   return { sites: Array.isArray(sites) ? sites : [], categories: Array.isArray(categories) ? categories : [], collections: Array.isArray(collections) ? collections : [], urls };
 }
@@ -454,13 +466,16 @@ function validateSourceData() {
 // it worth having. The count is here for the same reason: a cache that lost half
 // its records to a rate limit and a cache that was refreshed are otherwise
 // indistinguishable.
-function checkCacheManifest({ stars, favicons }) {
+function checkCacheManifest({ stars, favicons, thumbs }) {
   const manifest = readOptionalJson(MANIFEST_FILE, null);
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     addError(`${MANIFEST_FILE} is missing or is not an object. Run npm run update:stars and npm run update:favicons to write it.`);
     return;
   }
   const described = { stars: { file: 'stars.json', data: stars }, favicons: { file: 'favicons.json', data: favicons } };
+  const thumbIndex = thumbs && typeof thumbs === 'object' && !Array.isArray(thumbs) ? thumbs : null;
+  if (thumbIndex) described.thumbs = { file: THUMBS_FILE, data: thumbIndex };
+  for (const problem of checkThumbsRecord({ thumbs: thumbIndex, record: manifest.thumbs })) addError(problem);
   for (const [key, { file, data }] of Object.entries(described)) {
     const entry = manifest[key];
     if (!entry || typeof entry !== 'object') {

@@ -17,6 +17,7 @@
     "review": "node scripts/review-entry.js",
     "update:stars": "node scripts/update-stars.js",
     "update:favicons": "node scripts/generate-favicon-cache.js",
+    "update:thumbs": "node scripts/generate-thumbnails.js",
     "sync:repo": "node scripts/sync-repo-metadata.js"
   },
   "engines": {

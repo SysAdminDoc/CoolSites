@@ -19,8 +19,10 @@ copyFile('collections.json');
 copyFile('stars.json');
 copyFile('favicons.json');
 // Without the manifest the page cannot date either cache, so it hides every
-// star count.
+// star count, and it cannot tell that there are thumbnails to offer.
 copyFile('cache-manifest.json');
+copyFile('thumbs.json');
+copyDir('thumbs');
 copyFile('manifest.json');
 copyFile('sw.js');
 copyFile('widget.js');
