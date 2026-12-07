@@ -278,20 +278,33 @@ function validSet(root) {
     'https://blocked.example': { failed: 'blocked', capturedAt: '2026-12-07' }
   };
 }
-const LISTED = new Set(['https://example.com', 'https://blocked.example', 'https://other.example']);
 
 test('a consistent set of thumbnails passes', () => {
   withTempRoot(root => {
-    assert.deepEqual(checkThumbs({ thumbs: validSet(root), siteUrls: LISTED, root }), []);
+    assert.deepEqual(checkThumbs({ thumbs: validSet(root), root }), []);
   });
   withTempRoot(root => {
-    assert.deepEqual(checkThumbs({ thumbs: {}, siteUrls: LISTED, root }), [], 'no thumbnails at all is a complete state');
+    assert.deepEqual(checkThumbs({ thumbs: {}, root }), [], 'no thumbnails at all is a complete state');
+  });
+});
+
+test('a record whose entry moved waits for the next capture run instead of failing lint', () => {
+  // Fixing a URL in sites.json leaves the old record behind. The page never
+  // looks it up and update:thumbs prunes it, so a URL fix should not have to
+  // wait for Chrome and ffmpeg.
+  withTempRoot(root => {
+    const thumbs = validSet(root);
+    fs.writeFileSync(path.join(root, THUMB_DIR, 'moved.example.avif'), AVIF);
+    thumbs['https://moved.example'] = { file: 'moved.example.avif', hash: HASH_TEXT, capturedAt: '2026-12-07' };
+    assert.deepEqual(checkThumbs({ thumbs, root }), []);
+    // Its image is still held to the same rules as any other.
+    fs.writeFileSync(path.join(root, THUMB_DIR, 'moved.example.avif'), '<html>');
+    assert.ok(checkThumbs({ thumbs, root }).some(problem => /moved\.example\.avif: not an AVIF image/.test(problem)));
   });
 });
 
 test('each way a thumbnail set can be wrong is reported', () => {
   const cases = [
-    ['a record for a URL the directory does not list', (thumbs) => { thumbs['https://gone.example'] = { failed: 'blocked', capturedAt: '2026-12-07' }; }, /no entry in sites\.json/],
     ['a name that points outside thumbs/', (thumbs) => { thumbs['https://example.com'].file = '../index.avif'; }, /plain lower-case \.avif name/],
     ['a name with a directory in it', (thumbs) => { thumbs['https://example.com'].file = 'a/b.avif'; }, /plain lower-case \.avif name/],
     ['a name that is not an AVIF', (thumbs) => { thumbs['https://example.com'].file = 'example.com.png'; }, /plain lower-case \.avif name/],
@@ -311,28 +324,25 @@ test('each way a thumbnail set can be wrong is reported', () => {
     withTempRoot(root => {
       const thumbs = validSet(root);
       breakIt(thumbs, root);
-      const problems = checkThumbs({ thumbs, siteUrls: LISTED, root });
+      const problems = checkThumbs({ thumbs, root });
       assert.ok(problems.some(problem => expected.test(problem)), `${what} should be reported, got: ${JSON.stringify(problems)}`);
     });
   }
   withTempRoot(root => {
-    assert.match(checkThumbs({ thumbs: [], siteUrls: LISTED, root })[0], /must be an object/);
+    assert.match(checkThumbs({ thumbs: [], root })[0], /must be an object/);
   });
 });
 
 test('the whole set has a ceiling as well as each image', () => {
   withTempRoot(root => {
     const thumbs = {};
-    const urls = new Set();
     const image = Buffer.concat([AVIF, Buffer.alloc(MAX_THUMB_BYTES - AVIF.length)]);
     const needed = Math.floor(MAX_THUMBS_TOTAL_BYTES / image.length) + 1;
     for (let n = 0; n < needed; n++) {
-      const url = `https://site-${n}.example`;
-      urls.add(url);
       fs.writeFileSync(path.join(root, THUMB_DIR, `site-${n}.example.avif`), image);
-      thumbs[url] = { file: `site-${n}.example.avif`, hash: HASH_TEXT, capturedAt: '2026-12-07' };
+      thumbs[`https://site-${n}.example`] = { file: `site-${n}.example.avif`, hash: HASH_TEXT, capturedAt: '2026-12-07' };
     }
-    const problems = checkThumbs({ thumbs, siteUrls: urls, root });
+    const problems = checkThumbs({ thumbs, root });
     assert.equal(problems.length, 1, `only the total should be over: ${JSON.stringify(problems.slice(0, 3))}`);
     assert.match(problems[0], /over the 12MB ceiling/);
   });
@@ -406,7 +416,7 @@ test('a thumbnail dropped by hand stays dropped', () => {
     assert.equal(fs.existsSync(path.join(dir, 'alpha.example.avif')), false, 'the image is deleted');
     assert.equal(thumbs['https://alpha.example'].failed, REMOVED_BY_HAND);
     assert.equal(thumbs['https://alpha.example'].file, undefined);
-    assert.deepEqual(checkThumbs({ thumbs, siteUrls: new Set(SITES.map(site => site.url)), root }), [], 'what is left is a set the lint accepts');
+    assert.deepEqual(checkThumbs({ thumbs, root }), [], 'what is left is a set the lint accepts');
 
     // The reason it was dropped is usually still true. A refresh that put it
     // back would undo a decision nobody was asked about.
@@ -432,8 +442,7 @@ test('delisting an entry takes its thumbnail with it', () => {
 
 test('the thumbnails in the repository are ones the lint accepts', () => {
   const thumbs = JSON.parse(fs.readFileSync(path.join(ROOT, THUMBS_FILE), 'utf8'));
-  const sites = JSON.parse(fs.readFileSync(path.join(ROOT, 'sites.json'), 'utf8'));
-  assert.deepEqual(checkThumbs({ thumbs, siteUrls: new Set(sites.map(site => site.url)), root: ROOT }), []);
+  assert.deepEqual(checkThumbs({ thumbs, root: ROOT }), []);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'cache-manifest.json'), 'utf8'));
   assert.deepEqual(checkThumbsRecord({ thumbs, record: manifest.thumbs }), []);
   assert.ok(manifest.thumbs.covered > 0, 'the preview view needs at least one thumbnail to be offered');

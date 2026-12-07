@@ -200,7 +200,13 @@ function writeThumbs(thumbs, root = ROOT) {
 
 // Everything the lint holds a thumbnail set to. Returns messages rather than
 // throwing so one run reports every problem.
-function checkThumbs({ thumbs, siteUrls, root = ROOT }) {
+//
+// A record whose entry has moved to a new URL, or left the directory, is not a
+// problem here. The page looks a screenshot up by the entry's current URL, so
+// no reader ever meets one, and the next update:thumbs run prunes it. Failing
+// lint on it would make fixing a URL need Chrome and ffmpeg. Its image is still
+// checked and still counts toward the ceiling.
+function checkThumbs({ thumbs, root = ROOT }) {
   const problems = [];
   const dir = path.join(root, THUMB_DIR);
   const onDisk = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
@@ -213,10 +219,6 @@ function checkThumbs({ thumbs, siteUrls, root = ROOT }) {
   let totalBytes = 0;
   for (const [url, record] of Object.entries(thumbs)) {
     const label = `${THUMBS_FILE} ${url}`;
-    if (!siteUrls.has(url)) {
-      problems.push(`${label}: no entry in sites.json has this URL. Run npm run update:thumbs to drop it and its image.`);
-      continue;
-    }
     if (!record || typeof record !== 'object' || Array.isArray(record)) {
       problems.push(`${label}: must be an object`);
       continue;

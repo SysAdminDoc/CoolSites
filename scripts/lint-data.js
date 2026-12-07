@@ -453,7 +453,7 @@ function validateSourceData() {
   const thumbDir = path.join(root, THUMB_DIR);
   const imagesOnDisk = fs.existsSync(thumbDir) && fs.readdirSync(thumbDir).length > 0;
   if (thumbs !== null || imagesOnDisk) {
-    for (const problem of checkThumbs({ thumbs: thumbs === null ? {} : thumbs, siteUrls: urls, root })) addError(problem);
+    for (const problem of checkThumbs({ thumbs: thumbs === null ? {} : thumbs, root })) addError(problem);
   }
 
   checkCacheManifest({ stars, favicons, thumbs });
