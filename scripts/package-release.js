@@ -18,6 +18,9 @@ copyFile('categories.json');
 copyFile('collections.json');
 copyFile('stars.json');
 copyFile('favicons.json');
+// Without the manifest the page cannot date either cache, so it hides every
+// star count.
+copyFile('cache-manifest.json');
 copyFile('manifest.json');
 copyFile('sw.js');
 copyFile('widget.js');

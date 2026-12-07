@@ -104,3 +104,13 @@ test('the browser never asks GitHub for a star count', () => {
   assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /'\.\/cache-manifest\.json'/,
     'the manifest has to be precached, or an offline page reads no date and hides every count');
 });
+
+test('a packaged copy carries the manifest', () => {
+  // The page dates both caches from this file. A copy shipped without it read
+  // no date at all and hid every star count.
+  execFileSync(process.execPath, ['scripts/package-release.js'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.equal(
+    fs.readFileSync(path.join(ROOT, 'dist', 'cache-manifest.json'), 'utf8'),
+    fs.readFileSync(MANIFEST_PATH, 'utf8')
+  );
+});

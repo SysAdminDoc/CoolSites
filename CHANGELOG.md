@@ -6,6 +6,7 @@ All notable changes to CoolSites will be documented in this file.
 
 ### Fixed
 
+- **A packaged copy hid every star count.** `npm run package` left `cache-manifest.json` out of `dist/`, and the page won't show a count it can't date. The manifest ships in the package now.
 - **Five entries said they were closed source while pointing straight at their own repository.** Fail2ban, PhoneInfoga, public-apis, Awesome Windows 11 and FMHY SafeGuard all read `openSource: false`, so the open-source-only filter hid tools whose code is one click away. Each licence was read from the project's own repository before the flag was changed. Agent QA keeps `openSource: false` and now says why: it is source-available under FSL-1.1-ALv2, which the OSI has not approved, and each release converts to Apache-2.0 after two years.
 - **A permanent redirect a curator has looked at no longer gets reported forever.** Six entries land on a locale or marketing path where the address on file is the better thing to publish: `tools.pdf24.org` sends an English reader to `/en/` and a German one to `/de/`, so storing either would pick a language for everybody. A new `acceptedRedirect` field names the destination that was reviewed, and the checker reports `ok` while the redirect still goes there. Naming the destination rather than muting the entry is the point: when Red Hat's tracking parameter on the Ansible redirect changes, or a site moves a second time, it goes back to being reported. That took the flagged list from twenty entries to two.
 
