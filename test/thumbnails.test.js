@@ -484,4 +484,7 @@ test('a packaged copy carries the thumbnails', () => {
   const dist = path.join(ROOT, 'dist');
   assert.equal(fs.readFileSync(path.join(dist, THUMBS_FILE), 'utf8'), fs.readFileSync(path.join(ROOT, THUMBS_FILE), 'utf8'));
   assert.deepEqual(fs.readdirSync(path.join(dist, THUMB_DIR)).sort(), fs.readdirSync(path.join(ROOT, THUMB_DIR)).sort());
+  // The page decodes the blur with ThumbHash code repeated inline in
+  // index.html, and its MIT licence asks for the notice in every copy.
+  assert.equal(fs.readFileSync(path.join(dist, 'NOTICE'), 'utf8'), fs.readFileSync(path.join(ROOT, 'NOTICE'), 'utf8'));
 });

@@ -27,6 +27,9 @@ copyFile('manifest.json');
 copyFile('sw.js');
 copyFile('widget.js');
 copyFile('LICENSE');
+// The ThumbHash decoder is repeated inline in index.html, and its MIT notice
+// has to travel with every copy of it.
+copyFile('NOTICE');
 copyFile('robots.txt');
 copyFile('sitemap.xml');
 copyFile('social-card.png');
