@@ -26,5 +26,18 @@
     "failed": 0,
     "authenticated": true,
     "sha256": "0941247088d1c9eb6d1eb7b647f96fb3932515bf0c8583139d3e15f9a7ac9981"
+  },
+  "thumbs": {
+    "file": "thumbs.json",
+    "command": "npm run update:thumbs",
+    "sources": [
+      "a headless Chrome screenshot of each entry URL, scaled and encoded by ffmpeg"
+    ],
+    "fetchedAt": "2026-12-07T18:17:14.486Z",
+    "entries": 584,
+    "covered": 535,
+    "failed": 49,
+    "bytes": 3886875,
+    "sha256": "435c13af84efe3076a2e3b62820e3a32d5d5c47ad733ea1418854d74af44ec01"
   }
 }
