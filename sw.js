@@ -1,5 +1,5 @@
 // CoolSites Service Worker — offline-first caching
-const CACHE_NAME = 'coolsites-v2.4.0';
+const CACHE_NAME = 'coolsites-v2.5.0';
 // feeds/directory.opml is deliberately not here. It is 128KB, nothing on either
 // page reads it, and precaching charges every first visit for a file only an
 // external tool or a feed reader ever asks for. The fetch handler still caches
