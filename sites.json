@@ -10657,5 +10657,24 @@
     "lastReviewedAt": "2026-08-16",
     "linkStatus": "ok",
     "lastCheckedAt": "2026-09-05"
+  },
+  {
+    "name": "SCloudConverter",
+    "url": "https://scloudconverter.com",
+    "description": "Free browser-based SoundCloud to MP3 audio converter with zero registration or software downloads.",
+    "category": "DNS Tools",
+    "openSource": false,
+    "requiresAuth": false,
+    "updatedAt": "2026-12-11",
+    "tags": [
+      "audio",
+      "mp3",
+      "converter"
+    ],
+    "keywords": [
+      "soundcloud to mp3",
+      "online audio converter",
+      "browser mp3 tool"
+    ]
   }
 ]
