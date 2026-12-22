@@ -2,7 +2,7 @@
 
 ![Version](https://img.shields.io/badge/version-2.5.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Sites](https://img.shields.io/badge/sites-585-blueviolet)
+![Sites](https://img.shields.io/badge/sites-586-blueviolet)
 ![Categories](https://img.shields.io/badge/categories-30-orange)
 ![Status](https://img.shields.io/badge/status-active-success)
 ![GitHub Pages](https://img.shields.io/badge/hosted-GitHub%20Pages-222?logo=github&logoColor=white)
@@ -17,7 +17,7 @@
   <sub><em>If CoolSites helps you find something useful, a coffee helps me keep the directory curated and current.</em></sub>
 </p>
 
-> A curated directory of 585 free tools, open source projects, and hidden gems across 30 categories, built for sysadmins, devs, creators, homelabbers, and the endlessly curious.
+> A curated directory of 586 free tools, open source projects, and hidden gems across 30 categories, built for sysadmins, devs, creators, homelabbers, and the endlessly curious.
 
 **[Browse the directory](https://sysadmindoc.github.io/CoolSites/)**
 
@@ -25,7 +25,7 @@ Pick a category, search, star what you want to keep, and the directory remembers
 
 ## Features
 
-- **585 curated sites** across 30 categories, every entry hand-picked and described
+- **586 curated sites** across 30 categories, every entry hand-picked and described
 - **A browse workspace.** Bookmarks stay in the fixed rail beside the category and metadata filters, leaving the rest of the screen for search and results.
 - **Focused collections.** Pick a starting point in the rail, scan every member, then move to another collection without leaving the page.
 - **Search that narrows.** Every word you type has to match. Names tolerate typos, longer fields need a real match, and hits are highlighted.
@@ -61,7 +61,7 @@ Pick a category, search, star what you want to keep, and the directory remembers
 | Privacy          | 25    | Mullvad, Tor, Signal, ProtonMail, SearXNG, uBlock Origin, Tails |
 | Security         | 25    | CyberChef, Have I Been Pwned, VirusTotal, OWASP ZAP, Qualys SSL Labs |
 | Productivity     | 24    | Obsidian, Notion, Linear, Cal.com, Stirling PDF, NocoDB, Typst |
-| Education        | 21    | freeCodeCamp, Khan Academy, MIT OCW, CS50, LeetCode, Nand2Tetris |
+| Education        | 22    | freeCodeCamp, Khan Academy, MIT OCW, CS50, LeetCode, Nand2Tetris |
 | CLI Tools        | 20    | fzf, ripgrep, bat, eza, lazygit, lazydocker, neovim, starship |
 | News & Reference | 19    | Hacker News, ArchWiki, Stack Overflow, AlternativeTo, free-for.dev |
 | OSINT            | 19    | Shodan, Censys, Wayback Machine, SpiderFoot, TinEye, BuiltWith |
@@ -442,4 +442,4 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-**[Browse the full directory](https://sysadmindoc.github.io/CoolSites/)** with all 585 sites.
+**[Browse the full directory](https://sysadmindoc.github.io/CoolSites/)** with all 586 sites.

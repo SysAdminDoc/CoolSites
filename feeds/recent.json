@@ -6,6 +6,32 @@
   "description": "Recently added and updated CoolSites directory entries.",
   "items": [
     {
+      "id": "https://healthvietnam.com",
+      "url": "https://healthvietnam.com",
+      "title": "Health Vietnam",
+      "summary": "Free multilingual clinical learning reference with 60 browser-private health calculators, 52 specialty quizzes, 134,700+ Vietnam medical facilities, and a zero-auth MCP server.",
+      "date_modified": "2026-12-22T00:00:00Z",
+      "tags": [
+        "Education",
+        "free",
+        "reference",
+        "research",
+        "tools",
+        "api",
+        "directory",
+        "interactive",
+        "privacy",
+        "healthcare",
+        "clinical",
+        "calculators",
+        "quizzes",
+        "vietnam",
+        "mcp"
+      ],
+      "_coolsites_category": "Education",
+      "_coolsites_slug": "health-vietnam"
+    },
+    {
       "id": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
       "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
       "title": "PuTTY",
@@ -766,21 +792,6 @@
       ],
       "_coolsites_category": "Productivity",
       "_coolsites_slug": "stirling-pdf"
-    },
-    {
-      "id": "https://developer.hashicorp.com/terraform",
-      "url": "https://developer.hashicorp.com/terraform",
-      "title": "Terraform",
-      "summary": "Infrastructure as code. Define cloud resources in declarative config files. The industry standard.",
-      "date_modified": "2026-08-25T00:00:00Z",
-      "tags": [
-        "Sysadmin",
-        "cloud",
-        "iac",
-        "provisioning"
-      ],
-      "_coolsites_category": "Sysadmin",
-      "_coolsites_slug": "terraform"
     }
   ]
 }
