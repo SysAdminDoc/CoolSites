@@ -2,6 +2,12 @@
 
 All notable changes to CoolSites will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Opening the site no longer deletes the offline copies of other sites hosted at the same address.
+
 ## [v2.5.0] - 2026-12-07
 
 ### Added
