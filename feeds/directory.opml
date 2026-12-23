@@ -2,7 +2,7 @@
 <opml version="2.0">
   <head>
     <title>CoolSites</title>
-    <dateModified>Mon, 07 Dec 2026 00:00:00 GMT</dateModified>
+    <dateModified>Tue, 22 Dec 2026 00:00:00 GMT</dateModified>
     <ownerName>SysAdminDoc</ownerName>
     <docs>http://opml.org/spec2.opml</docs>
   </head>
@@ -272,6 +272,7 @@
       <outline type="link" text="freeCodeCamp" title="freeCodeCamp" description="Learn to code for free. 11,000+ hours of curriculum covering web dev, data science, and more. Fully interactive." htmlUrl="https://www.freecodecamp.org"/>
       <outline type="link" text="Full Stack Open" title="Full Stack Open" description="University of Helsinki&apos;s full-stack web dev course covering React, Node, TypeScript and GraphQL. Completely free." htmlUrl="https://fullstackopen.com"/>
       <outline type="link" text="HackerRank" title="HackerRank" description="Coding challenges and skill certification. Practice algorithms, data structures, and domain-specific skills." htmlUrl="https://www.hackerrank.com"/>
+      <outline type="link" text="Health Vietnam" title="Health Vietnam" description="Free multilingual clinical learning reference with 60 browser-private health calculators, 52 specialty quizzes, 134,700+ Vietnam medical facilities, and a zero-auth MCP server." htmlUrl="https://healthvietnam.com"/>
       <outline type="link" text="Khan Academy" title="Khan Academy" description="Free world-class education in math, science, computing and the arts, from kindergarten to college level." htmlUrl="https://www.khanacademy.org"/>
       <outline type="link" text="Learn X in Y Minutes" title="Learn X in Y Minutes" description="Quick-start guides for every programming language. See all the syntax in one page, learn the basics fast." htmlUrl="https://learnxinyminutes.com"/>
       <outline type="link" text="LeetCode" title="LeetCode" description="Coding interview preparation platform. 3000+ problems, contests, and discussion. Industry standard." htmlUrl="https://leetcode.com"/>

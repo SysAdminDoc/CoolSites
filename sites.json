@@ -10657,5 +10657,35 @@
     "lastReviewedAt": "2026-08-16",
     "linkStatus": "ok",
     "lastCheckedAt": "2026-09-05"
+  },
+  {
+    "name": "Health Vietnam",
+    "url": "https://healthvietnam.com",
+    "repository": "https://github.com/healthvietnam/healthvietnam.com",
+    "description": "Free multilingual clinical learning reference with 60 browser-private health calculators, 52 specialty quizzes, 134,700+ Vietnam medical facilities, and a zero-auth MCP server.",
+    "category": "Education",
+    "openSource": false,
+    "openSourceNote": "Documentation, schemas, and five SKILL.md packs in the linked repository are licensed CC-BY-4.0, while the hosted web platform codebase is closed.",
+    "requiresAuth": false,
+    "updatedAt": "2026-12-22",
+    "tags": [
+      "free",
+      "reference",
+      "research",
+      "tools",
+      "api",
+      "directory",
+      "interactive",
+      "privacy"
+    ],
+    "keywords": [
+      "healthcare",
+      "clinical",
+      "calculators",
+      "quizzes",
+      "vietnam",
+      "mcp"
+    ],
+    "lastReviewedAt": "2026-12-22"
   }
 ]
